@@ -2,8 +2,8 @@
 
 A convolutional neural network that tells real photographs from AI-generated images, built and evaluated on the
 [CIFAKE](https://www.kaggle.com/datasets/birdy654/cifake-real-and-ai-generated-synthetic-images) benchmark.
-The final model reaches **96.80% ± 0.12% test accuracy** (mean ± standard deviation over four random seeds),
-with **96.70% precision** and **96.90% recall** on the fake class.
+The final model reaches **96.39% ± 0.68% test accuracy** (mean ± standard deviation over four random seeds),
+with **96.13% precision** and **96.69% recall** on the fake class.
 
 This is a course project for a deep learning course (UBC Okanagan). A full write-up is in
 [`report/CIFAKE_Technical_Report.pdf`](report/CIFAKE_Technical_Report.pdf).
@@ -32,10 +32,10 @@ generated with Stable Diffusion 1.4 for the same ten classes. There are 100,000 
 
 | Run | Description | Parameters | Epochs | Acc. (%) | Prec. (%) | Rec. (%) | Fakes missed | Real flagged |
 |---|---|---|---|---|---|---|---|---|
-| A | Small CNN, 5 epochs (re-implemented baseline) | 78,945 | 5 | 90.2 | 86.0 | 96.1 | 388 | 1,569 |
-| B | Same CNN, up to 30 epochs, early stopping + LR reduction | 78,945 | 17 | 93.1 | 93.6 | 92.5 | 749 | 628 |
-| C | Wider CNN with batch normalization (seed 42) | 304,993 | 28 | 96.9 | 96.9 | 96.9 | 306 | 306 |
-| D | Run C + random flip and translation | 304,993 | 22 | 95.4 | 93.0 | 98.2 | 181 | 742 |
+| A | Small CNN, 5 epochs (re-implemented baseline) | 78,945 | 5 | 90.2 | 86.4 | 95.4 | 463 | 1,504 |
+| B | Same CNN, up to 30 epochs, early stopping + LR reduction | 78,945 | 28 | 94.3 | 94.3 | 94.2 | 577 | 570 |
+| C | Wider CNN with batch normalization (seed 42) | 304,993 | 30 | 96.9 | 96.7 | 97.0 | 301 | 328 |
+| D | Run C + random flip and translation | 304,993 | 24 | 96.2 | 94.7 | 97.8 | 221 | 550 |
 | Baseline | aabhak02's public notebook, **as reported** (not re-run) | n/a | 5 | 91.0 | 95.9 | 85.7 | n/a | n/a |
 
 Precision and recall are for the fake class (FAKE is the positive class). Runs A, B and D are single runs (seed 42).
@@ -43,11 +43,11 @@ Run C is also repeated with three more seeds:
 
 | Seed | Epochs | Acc. (%) | Prec. (%) | Rec. (%) |
 |---|---|---|---|---|
-| 42 | 28 | 96.94 | 96.94 | 96.94 |
-| 7 | 24 | 96.83 | 97.00 | 96.65 |
-| 123 | 23 | 96.67 | 96.24 | 97.14 |
-| 2024 | 28 | 96.74 | 96.60 | 96.88 |
-| **Mean ± SD** | | **96.80 ± 0.12** | **96.70 ± 0.35** | **96.90 ± 0.20** |
+| 42 | 30 | 96.86 | 96.73 | 96.99 |
+| 7 | 12 | 95.39 | 94.61 | 96.27 |
+| 123 | 30 | 96.69 | 96.78 | 96.60 |
+| 2024 | 24 | 96.63 | 96.39 | 96.88 |
+| **Mean ± SD** | | **96.39 ± 0.68** | **96.13 ± 1.03** | **96.69 ± 0.32** |
 
 Architectures (Runs A/B on the left, C/D on the right):
 
@@ -59,17 +59,19 @@ stalls for two epochs (minimum 1e-5). Epoch ceiling: 30 (50 for Run D).
 
 ## Key findings
 
-1. **The final model (Run C) reaches 96.80% ± 0.12% accuracy.** The spread over four seeds is small
-   compared with the differences between runs, so the ranking is not an accident of one random initialization.
-2. **Network design mattered most.** Widening the CNN and adding batch normalization gave about +3.7 points over the longer-trained
-   small network. Longer training with early stopping and learning-rate reduction gave about +2.9 points over the 5-epoch run.
-3. **Augmentation hurt in our setting** (95.4% for Run D, one seed). We did not test why. One possible explanation, untested,
-   is that shifting an image disturbs the fine pixel textures a detector relies on at 32×32.
-4. **Errors are balanced for Run C:** 306 fakes missed and 306 real images wrongly flagged out of 10,000 each.
-   A small visual check of 16 errors suggested most were confident rather than borderline (qualitative only).
-5. **Grayscale images are not harder:** the error rate on grayscale fakes (2.7%) was slightly below that on colour fakes (3.1%).
-   About 89% of grayscale test images are fake, so colour statistics may act as a shortcut (not tested).
-6. **Mild overfitting:** training accuracy approaches 100% while validation accuracy plateaus near 96.7%.
+1. **The final model (Run C) reaches 96.39% ± 0.68% accuracy** (mean ± SD over four seeds; the saved model, seed 42,
+   scores 96.86%). Every seed beats the best small-network run, so the ranking is not an accident of one initialization,
+   but seed 7 is clearly weaker (95.39%), so differences of about a point or less should not be over-interpreted.
+2. **Training schedule mattered most, then network design.** Longer training with early stopping and learning-rate reduction gave
+   about +4.1 points over the 5-epoch run. Widening the CNN and adding batch normalization gave about +2.1 points on average over
+   the longer-trained small network.
+3. **Against the public baseline notebook** (91.0% accuracy, 95.9% precision, 85.7% recall, as reported), Run C gains about 5.4 points
+   in accuracy and 11 points in recall. Precision is on par (96.1% mean), so the gain is in accuracy and recall.
+4. **Augmentation gave no clear gain** (96.2% for Run D, one seed, within the seed-to-seed spread of Run C). It shifted
+   the balance toward recall (97.8%) at the cost of precision (94.7%) and made early training less stable.
+5. **Errors are balanced for Run C:** 301 fakes missed and 328 real images wrongly flagged out of 10,000 each.
+6. **Dataset note:** about 89% of grayscale test images are fake, so colour statistics may act as a shortcut (not tested).
+7. **Mild overfitting:** training accuracy approaches 100% while validation accuracy plateaus near 96.7%.
 
 ![Confusion matrix of Run C](figures/confusion_matrix_run_c.png)
 
@@ -137,7 +139,7 @@ is_fake = p_real < 0.5
 
 - **One generator, low resolution.** All fakes come from Stable Diffusion 1.4, at 32×32 pixels. Detectors trained on one
   generator are known to transfer poorly to others, and we did not test other generators or real-world photographs.
-- Runs A, B and D use a single seed, and the baseline figures come from the notebook rather than our own re-run.
+- Runs A, B and D use a single seed, the four seeds of Run C differ by about 0.7 points (SD), and the baseline figures come from the notebook rather than our own re-run.
 - Runs were compared on the test set, so the reported accuracy of the selected model may be slightly optimistic.
 - No tests for robustness to compression or resizing, and no explainability analysis.
 - Hyperparameters other than those described were not tuned.
