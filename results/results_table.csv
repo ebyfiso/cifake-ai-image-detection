@@ -1,0 +1,6 @@
+run,name,description,epochs_run,params,best_val_acc,test_acc,precision_fake,recall_fake,fakes_caught,fakes_missed,reals_flagged,reals_cleared
+A,A_baseline_5ep,"Small CNN, 5 epochs (re-implemented baseline)",5,78945,0.9098,0.9022,0.8597,0.9612,9612,388,1569,8431
+B,B_baseline_30ep,"Same CNN, up to 30 epochs, early stopping + LR reduction",17,78945,0.9379,0.9312,0.9364,0.9251,9251,749,628,9372
+C,C_wide_bn,Wider CNN with batch normalization (seed 42),28,304993,0.9671,0.9694,0.9694,0.9694,9694,306,306,9694
+D,D_wide_bn_aug,Run C + random flip and translation,22,304993,0.9568,0.9538,0.9297,0.9819,9819,181,742,9258
+baseline,aabhak02 notebook (as reported),"External reference, not re-run",5,,,0.9101,0.959,0.8568,,,,

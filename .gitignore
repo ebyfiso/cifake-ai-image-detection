@@ -1,0 +1,11 @@
+# data and large generated files
+data/
+*.npz
+# keep the final model, ignore the rest
+models/*.keras
+!models/C_wide_bn.keras
+# python / jupyter
+__pycache__/
+.ipynb_checkpoints/
+.venv/
+.DS_Store
